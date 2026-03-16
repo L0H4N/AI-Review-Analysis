@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping Decision Assistant — วิเคราะห์รีวิวด้วย AI</title>
+  <meta name="description"
+    content="วางลิงก์สินค้าจาก Shopee, Lazada, Lemon8 หรือ Facebook — รับรายงาน AI วิเคราะห์รีวิวแบบเจาะลึก ช่วยตัดสินใจซื้อได้ทันที" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>" />
+</head>
+
+<body>
+
+  <!-- ════════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════ -->
+  <nav class="navbar">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">🛒</div>
+      <span><strong> AI Review Analysis</strong></span>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-key-btn" id="openApiKeyBtn">
+        <span class="key-dot" id="keyDot"></span>
+        API Key
+      </button>
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════════════════
+     HERO SECTION
+════════════════════════════════════════════ -->
+  <section id="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">
+        <span>●</span> AI Review Analysis
+      </div>
+
+      <h1 class="t-hero hero-title">
+        หยุด<span class="gradient-text">ลังเล</span><br />
+        ให้ AI ช่วยตัดสินใจ
+      </h1>
+
+      <div class="font_desc">
+        วางลิงก์สินค้าจาก <strong>Shopee</strong><br />
+        แล้วรับรายงานวิเคราะห์รีวิวแบบเจาะลึกที่แม่นยำที่สุดใน 10 วินาที </div>
+      <br>
+      <!-- Search Bar -->
+      <div class="search-wrap">
+        <input type="url" id="searchInput" class="search-box"
+          placeholder="วางลิงก์สินค้าที่นี่... เช่น https://shopee.co.th/..." autocomplete="off" spellcheck="false" />
+        <div class="search-actions">
+          <span class="platform-badge-inline badge-platform" id="platformBadge"></span>
+          <button class="analyze-btn" id="analyzeBtn" disabled>วิเคราะห์ →</button>
+        </div>
+      </div>
+
+      <!-- Quick Demo Links -->
+      <div class="hero-hints">
+        <strong>ลองได้เลย:</strong>
+        <span class="hint-link"
+          data-url="https://shopee.co.th/Sports-%E0%B8%A3%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%97%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%B4%E0%B9%88%E0%B8%87-%E0%B8%A3%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%97%E0%B9%89%E0%B8%B2%E0%B8%AD%E0%B8%AD%E0%B8%81%E0%B8%81%E0%B8%B3%E0%B8%A5%E0%B8%B1%E0%B8%87%E0%B8%81%E0%B8%B2%E0%B8%A2-%E0%B8%A3%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%97%E0%B9%89%E0%B8%B2%E0%B9%81%E0%B8%9F%E0%B8%8A%E0%B8%B1%E0%B9%88%E0%B8%99-%E0%B9%84%E0%B8%8B%E0%B8%AA%E0%B9%8C-36-44-i.1236408771.43663681650?extraParams=%7B%22display_model_id%22%3A59580326928%2C%22model_selection_logic%22%3A3%7D&sp_atk=7bd67151-12c0-4e17-b344-17e32ea7590c&xptdk=7bd67151-12c0-4e17-b344-17e32ea7590c">
+          🟠 รองเท้าวิ่ง Shopee
+        </span>
+        <span class="hint-link"
+          data-url="https://shopee.co.th/%E0%B8%9C%E0%B8%A5%E0%B8%B4%E0%B8%95%E0%B8%A0%E0%B8%B1%E0%B8%93%E0%B8%91%E0%B9%8C%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88-Pro6-TWS-%E0%B8%AB%E0%B8%B9%E0%B8%9F%E0%B8%B1%E0%B8%87%E0%B9%84%E0%B8%A3%E0%B9%89%E0%B8%AA%E0%B8%B2%E0%B8%A2%E0%B8%9E%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B9%84%E0%B8%A1%E0%B9%82%E0%B8%84%E0%B8%A3%E0%B9%82%E0%B8%9F%E0%B8%99-Fone-%E0%B8%AB%E0%B8%B9%E0%B8%9F%E0%B8%B1%E0%B8%87%E0%B8%9A%E0%B8%A5%E0%B8%B9%E0%B8%97%E0%B8%B9%E0%B8%98-Pods-%E0%B8%81%E0%B8%B5%E0%B8%AC%E0%B8%B2-EarPhone-%E0%B8%A7%E0%B8%B4%E0%B9%88%E0%B8%87%E0%B8%AB%E0%B8%B9%E0%B8%9F%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B9%8D%E0%B8%B2%E0%B8%AB%E0%B8%A3%E0%B8%B1%E0%B8%9A-Huawei-i.1352236588.28612324452?extraParams=%7B%22display_model_id%22%3A233259909842%2C%22model_selection_logic%22%3A3%7D">
+          🟠 หูฟัง Shopee
+        </span>
+        <span class="hint-link"
+          data-url="https://shopee.co.th/%E0%B8%8B%E0%B8%B7%E0%B9%89%E0%B8%AD-1-%E0%B9%81%E0%B8%96%E0%B8%A1-1-%E0%B8%97%E0%B8%B4%E0%B8%8A%E0%B8%8A%E0%B8%B9%E0%B9%88%E0%B8%A2%E0%B8%81%E0%B8%A5%E0%B8%B1%E0%B8%8721%E0%B8%AB%E0%B9%88%E0%B8%AD!!!%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%94%E0%B8%B2%E0%B8%A9%E0%B8%97%E0%B8%B4%E0%B8%8A%E0%B8%8A%E0%B8%B9%E0%B9%88-%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%94%E0%B8%B2%E0%B8%A9%E0%B8%8A%E0%B8%B3%E0%B8%A3%E0%B8%B0-%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%94%E0%B8%B2%E0%B8%A9%E0%B8%97%E0%B8%B4%E0%B8%8A%E0%B8%8A%E0%B8%B9%E0%B9%88%E0%B9%80%E0%B8%8A%E0%B9%87%E0%B8%94%E0%B8%AB%E0%B8%99%E0%B9%89%E0%B8%B2-%E0%B8%97%E0%B8%B4%E0%B8%8A%E0%B8%8A%E0%B8%B9%E0%B9%88%E0%B9%80%E0%B8%8A%E0%B9%87%E0%B8%94%E0%B8%A1%E0%B8%B7%E0%B8%AD-1%E0%B8%AB%E0%B9%88%E0%B8%AD420-%E0%B9%81%E0%B8%9C%E0%B9%88%E0%B8%99-%E0%B8%AB%E0%B8%99%E0%B8%B25%E0%B8%8A%E0%B8%B1%E0%B9%89%E0%B8%99-20%E0%B8%AB%E0%B9%88%E0%B8%AD-i.1531501970.40008620875?extraParams=%7B%22display_model_id%22%3A265723623236%2C%22model_selection_logic%22%3A3%7D&sp_atk=eb573924-e589-4764-9e11-cb273a282d12&xptdk=eb573924-e589-4764-9e11-cb273a282d12">
+          🟠 ทิชชู่ Shopee
+        </span>
+
+      </div>
+
+      <!-- Demo Mode CTA -->
+      <div style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px;">
+        <span style="font-size:0.75rem;color:var(--text-muted)">ไม่มี API Key หรือ quota หมด?</span>
+        <button id="demoBtnHero"
+          style="display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:999px;background:var(--bg-glass2);border:1px solid var(--border-strong);color:var(--text-secondary);font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.2s ease;"
+          onmouseover="this.style.borderColor='var(--accent-primary)';this.style.color='var(--accent-primary)'"
+          onmouseout="this.style.borderColor='var(--border-strong)';this.style.color='var(--text-secondary)'">
+          🎮 ลองดู Demo →
+        </button>
+      </div>
+
+      <!-- Platform Pills -->
+      <div class="hero-platforms">
+        <span>แพลตฟอร์มที่รองรับ : </span>
+        <div class="platform-pill">🟠 Shopee</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+     LOADING SECTION
+════════════════════════════════════════════ -->
+  <section id="loading">
+    <div class="loading-ring"></div>
+    <h2 class="loading-title">กำลังวิเคราะห์สินค้า...</h2>
+    <p class="loading-step" id="loadingStep">เริ่มต้น...</p>
+    <div class="loading-bar">
+      <div class="loading-fill" id="loadingFill"></div>
+    </div>
+    <div class="loading-steps">
+      <div class="lstep" id="lstep0">
+        <div class="lstep-dot"></div>
+        🔍 ตรวจจับแพลตฟอร์ม
+      </div>
+      <div class="lstep" id="lstep1">
+        <div class="lstep-dot"></div>
+        📥 รวบรวมข้อมูลรีวิว
+      </div>
+      <div class="lstep" id="lstep2">
+        <div class="lstep-dot"></div>
+        🤖 ประมวลผล AI Analysis
+      </div>
+      <div class="lstep" id="lstep3">
+        <div class="lstep-dot"></div>
+        📊 สร้างรายงานสรุป
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+     RESULTS SECTION
+════════════════════════════════════════════ -->
+  <section id="results">
+    <div class="container">
+
+      <!-- Results Header -->
+      <div class="results-header">
+        <div class="results-meta" id="resMeta"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <h1 class="results-title t-h1" id="resTitle">—</h1>
+          <button class="back-btn" id="backBtn">← วิเคราะห์สินค้าใหม่</button>
+        </div>
+        <p class="results-sub" id="resSub"></p>
+      </div>
+
+      <!-- ── PRODUCT IMAGE ────────────────────────────── -->
+      <div class="product-image-section">
+        <div class="product-image-wrap">
+          <div class="product-img-skeleton" style="position:absolute;inset:0;z-index:1;"></div>
+          <img id="productImage" class="product-img" src="" alt="Product"
+            onload="this.previousElementSibling.style.display='none'" style="position:relative;z-index:2;">
+          <div class="product-image-overlay">
+            <span class="badge"
+              style="background:#fff;color:var(--text-primary);box-shadow:0 2px 8px rgba(0,0,0,0.1)">ภาพประกอบจาก
+              AI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 1. SCORE CARD ──────────────────────────────── -->
+      <div class="section-label">📊 คะแนนรวม</div>
+      <div class="score-section">
+        <!-- SVG Gauge -->
+        <div class="score-gauge-wrap">
+          <svg class="score-gauge-svg" viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#7C6FFF" />
+                <stop offset="100%" style="stop-color:#FF6B9D" />
+              </linearGradient>
+            </defs>
+            <circle class="gauge-bg" cx="60" cy="60" r="54" />
+            <circle class="gauge-fill" id="gaugeFill" cx="60" cy="60" r="54" />
+          </svg>
+          <div class="score-number">
+            <div class="score-val gradient-text" id="resScore">—</div>
+            <div class="score-max">/10</div>
+          </div>
+        </div>
+        <!-- Info -->
+        <div class="score-info">
+          <div class="score-info-title" id="resScoreTitle">คะแนนจากการวิเคราะห์ AI</div>
+          <div class="score-info-cat" id="resScoreCat"></div>
+          <div class="score-stars" id="resStars">☆☆☆☆☆</div>
+          <div class="score-reviews" id="resReviews"></div>
+        </div>
+      </div>
+
+      <!-- ── 2. THE GOOD & THE BAD ──────────────────────── -->
+      <div class="section-label">👍 The Good & The Bad</div>
+      <div class="good-bad-grid">
+        <div class="good-card">
+          <div class="gb-header">
+            <span class="gb-icon">✅</span>
+            จุดเด่น
+          </div>
+          <ul class="gb-list" id="goodList"></ul>
+        </div>
+        <div class="bad-card">
+          <div class="gb-header">
+            <span class="gb-icon">⚠️</span>
+            จุดด้อย
+          </div>
+          <ul class="gb-list" id="badList"></ul>
+        </div>
+      </div>
+
+      <!-- ── 3. SENTIMENT SLIDERS ───────────────────────── -->
+      <div class="section-label">📈 Sentiment Analysis แยกตามหัวข้อ</div>
+      <div class="sentiment-section">
+        <div class="sentiment-grid" id="sentimentGrid"></div>
+      </div>
+
+      <!-- ── 4. TOP 3 ISSUES ────────────────────────────── -->
+      <div class="section-label">⚡ Top 3 Problems พบบ่อยจากผู้ใช้จริง</div>
+      <div class="issues-section">
+        <div class="issues-grid" id="issuesList"></div>
+      </div>
+
+      <!-- ── REVIEW IMAGES ────────────────────────────── -->
+      <div class="review-images-section">
+        <div class="section-label">📸 ภาพจากรีวิว (Review Photos)</div>
+        <div class="review-images-grid" id="reviewImagesGrid"></div>
+      </div>
+
+      <!-- ── 5. TRUST SCORE ─────────────────────────────── -->
+      <div class="section-label">🛡️ Trust Score — ความน่าเชื่อถือของรีวิว</div>
+      <div class="trust-section">
+        <div class="trust-grid">
+          <div class="trust-gauge-wrap">
+            <svg class="trust-gauge-svg" viewBox="0 0 96 96">
+              <circle class="trust-gauge-circle trust-gauge-bg" cx="48" cy="48" r="42" />
+              <circle class="trust-gauge-circle trust-gauge-fill" id="trustGaugeFill" cx="48" cy="48" r="42" />
+            </svg>
+            <div class="trust-number">
+              <div class="trust-pct" id="trustPct">—</div>
+              <div class="trust-label">Authentic</div>
+            </div>
+          </div>
+          <div class="trust-right">
+            <div class="trust-title">AI ประเมินความน่าเชื่อถือของรีวิว</div>
+            <div class="trust-bars" id="trustBarsEl"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 6. DECISION VERDICT ────────────────────────── -->
+      <div class="section-label">🏆 Decision Verdict — AI สรุปให้คุณตัดสินใจ</div>
+      <div class="verdict-section">
+        <div class="verdict-header">
+          <div class="verdict-title-wrap">
+            <span class="verdict-icon">⚖️</span>
+            <h2 class="t-h2">ควรซื้อไหม?</h2>
+          </div>
+          <div class="verdict-confidence" id="verdictConfidence">Confidence: —</div>
+        </div>
+        <div class="verdict-ideal" id="verdictIdeal">🎯 เหมาะสำหรับ: —</div>
+        <div class="verdict-grid">
+          <div class="verdict-card verdict-buy">
+            <div class="verdict-card-title">✅ ซื้อเลยถ้า...</div>
+            <p class="verdict-card-text" id="verdictBuyText">—</p>
+          </div>
+          <div class="verdict-card verdict-skip">
+            <div class="verdict-card-title">🚫 ข้ามไปถ้า...</div>
+            <p class="verdict-card-text" id="verdictSkipText">—</p>
+          </div>
+        </div>
+        <p class="verdict-summary" id="verdictSummary"></p>
+      </div>
+
+      <!-- ── 7. INSIGHTS FEED ───────────────────────────── -->
+      <div class="section-label">💡 Insights Feed — ข้อมูลเจาะลึกจาก AI</div>
+      <div class="insights-section">
+        <div class="insights-grid" id="insightsGrid"></div>
+      </div>
+
+      <!-- ── 8. COMPARISON SECTION ─────────────────────── -->
+      <div class="section-label">🔄 สินค้าทางเลือกที่ AI แนะนำ</div>
+      <div class="compare-section">
+        <div class="compare-grid" id="compareGrid"></div>
+      </div>
+
+      <!-- New Analysis Button -->
+      <div style="text-align:center;padding:20px 0 40px;">
+        <button class="btn btn-primary" id="newAnalysisBtn">
+          🔍 วิเคราะห์สินค้าใหม่
+        </button>
+      </div>
+
+    </div><!-- /container -->
+  </section>
+
+  <!-- ════════════════════════════════════════════
+     API KEY MODAL
+════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="apiKeyModal">
+    <div class="modal">
+      <div class="modal-icon">🔑</div>
+      <h2 class="modal-title">ตั้งค่า AI Provider</h2>
+      <p class="modal-sub">เลือก AI ที่ต้องการใช้ แล้วใส่ API Key ให้ถูกต้อง</p>
+
+      <!-- Provider Toggle -->
+      <div style="display:flex;gap:8px;margin-bottom:20px;">
+        <button id="providerGroq" onclick="selectProvider('groq')"
+          style="flex:1;padding:10px;border-radius:12px;border:2px solid var(--accent-primary);background:rgba(124,111,255,0.12);color:var(--accent-primary);font-weight:700;font-size:0.82rem;cursor:pointer;transition:all 0.2s;">
+          ⚡ Groq <span style="font-weight:400;opacity:0.7"><br>(ฟรี!, แนะนำ)</span>
+        </button>
+        <button id="providerGemini" onclick="selectProvider('gemini')"
+          style="flex:1;padding:10px;border-radius:12px;border:1px solid var(--border-strong);background:var(--bg-glass);color:var(--text-muted);font-weight:600;font-size:0.82rem;cursor:pointer;transition:all 0.2s;">
+          🌟 Gemini <span style="font-weight:400;opacity:0.7">(แนะนำ)</span>
+        </button>
+        <button id="providerOpenAI" onclick="selectProvider('openai')"
+          style="flex:1;padding:10px;border-radius:12px;border:1px solid var(--border-strong);background:var(--bg-glass);color:var(--text-muted);font-weight:600;font-size:0.82rem;cursor:pointer;transition:all 0.2s;">
+          🧠 OpenAI
+        </button>
+      </div>
+
+      <div class="modal-input-wrap">
+        <input type="password" id="apiKeyInput" class="modal-input" placeholder="gsk_..." spellcheck="false"
+          autocomplete="off" />
+        <button class="modal-input-eye" id="toggleKeyVisibility">👁️</button>
+      </div>
+
+      <p class="modal-note" id="modalNote">
+        🆓 <strong>Groq ฟรี 100%</strong> — สมัครที่ <a href="https://console.groq.com" target="_blank"
+          style="color:var(--accent-primary)">console.groq.com</a> → Create API Key → วาง Key ด้านบน (ไม่ต้องผูกบัตร)
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="saveKeyBtn" style="flex:1">บันทึกและเริ่มใช้งาน</button>
+        <button class="btn btn-ghost" id="cancelKeyBtn">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function selectProvider(p) {
+      const groqBtn = document.getElementById('providerGroq');
+      const geminiBtn = document.getElementById('providerGemini');
+      const openaiBtn = document.getElementById('providerOpenAI');
+      const note = document.getElementById('modalNote');
+      const input = document.getElementById('apiKeyInput');
+      const active = 'border:2px solid var(--accent-primary);background:rgba(124,111,255,0.12);color:var(--accent-primary);font-weight:700;font-size:0.82rem;cursor:pointer;transition:all 0.2s;flex:1;padding:10px;border-radius:12px;';
+      const inactive = 'border:1px solid var(--border-strong);background:var(--bg-glass);color:var(--text-muted);font-weight:600;font-size:0.82rem;cursor:pointer;transition:all 0.2s;flex:1;padding:10px;border-radius:12px;';
+
+      groqBtn.style.cssText = inactive;
+      geminiBtn.style.cssText = inactive;
+      if (openaiBtn) openaiBtn.style.cssText = inactive;
+
+      if (p === 'groq') {
+        groqBtn.style.cssText = active;
+        input.placeholder = 'gsk_...';
+        note.innerHTML = '🆓 <strong>Groq ฟรี 100%</strong> — สมัครที่ <a href="https://console.groq.com" target="_blank" style="color:var(--accent-primary)">console.groq.com</a> → Create API Key → วาง Key ด้านบน (ไม่ต้องผูกบัตร)';
+      } else if (p === 'gemini') {
+        geminiBtn.style.cssText = active;
+        input.placeholder = 'AIza...';
+        note.innerHTML = '🌟 <strong>Gemini ฟรี! (แนะนำ)</strong> — สร้าง Key ฟรีที่ <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent-primary)">aistudio.google.com</a> กด Create API Key (ใช้บัญชี Google, ไม่ต้องผูกบัตร)';
+      } else if (p === 'openai') {
+        if (openaiBtn) openaiBtn.style.cssText = active;
+        input.placeholder = 'sk-...';
+        note.innerHTML = '🧠 <strong>OpenAI (GPT-4o)</strong> — แม่นยำที่สุด แต่เสียเงิน Pay-as-you-go สมัครที่ <a href="https://platform.openai.com/api-keys" target="_blank" style="color:var(--accent-primary)">platform.openai.com</a>';
+      }
+      // Save provider choice immediately
+      localStorage.setItem('sda_provider', p);
+      // Notify app.js
+      window.__selectedProvider = p;
+    }
+  </script>
+
+  <!-- ════════════════════════════════════════════
+     ERROR TOAST
+════════════════════════════════════════════ -->
+  <div class="toast" id="toast">
+    <span class="toast-icon" id="toastIcon">❌</span>
+    <span id="toastMsg"></span>
+    <button class="toast-close" id="toastClose">✕</button>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="app.js"></script>
+
+</body>
+
+</html>
